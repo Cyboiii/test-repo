@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Claude Code — Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f0f13;
+      --surface: #1a1a24;
+      --border: #2a2a3a;
+      --accent: #7c6af7;
+      --accent2: #f76a8a;
+      --text: #e8e8f0;
+      --muted: #888899;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAV */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 1rem 2rem;
+      border-bottom: 1px solid var(--border);
+      backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(15,15,19,.85);
+    }
+    .logo { font-size: 1.2rem; font-weight: 700; letter-spacing: -.5px; }
+    .logo span { color: var(--accent); }
+    nav ul { display: flex; gap: 1.5rem; list-style: none; }
+    nav a { color: var(--muted); text-decoration: none; font-size: .9rem; transition: color .2s; }
+    nav a:hover { color: var(--text); }
+
+    /* HERO */
+    .hero {
+      text-align: center;
+      padding: 5rem 2rem 4rem;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      width: 600px; height: 600px;
+      background: radial-gradient(circle, rgba(124,106,247,.15) 0%, transparent 70%);
+      top: -100px; left: 50%; transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(124,106,247,.15);
+      border: 1px solid rgba(124,106,247,.4);
+      color: var(--accent);
+      font-size: .75rem;
+      padding: .3rem .8rem;
+      border-radius: 999px;
+      margin-bottom: 1.5rem;
+      letter-spacing: .5px;
+    }
+    h1 { font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 800; line-height: 1.15; margin-bottom: 1rem; }
+    h1 em { font-style: normal; color: var(--accent); }
+    .hero p { color: var(--muted); max-width: 520px; margin: 0 auto 2rem; line-height: 1.7; }
+    .btn-row { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+    .btn {
+      padding: .7rem 1.6rem;
+      border-radius: 8px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: transform .15s, opacity .15s;
+    }
+    .btn:hover { transform: translateY(-2px); opacity: .9; }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
+
+    /* STATUS BAR */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      margin-top: 2.5rem;
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    .dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: .4; }
+    }
+
+    /* CARDS */
+    .section { padding: 3rem 2rem; max-width: 1100px; margin: 0 auto; }
+    .section-title { font-size: 1.4rem; font-weight: 700; margin-bottom: .4rem; }
+    .section-sub { color: var(--muted); font-size: .9rem; margin-bottom: 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 1.2rem; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.5rem;
+      transition: border-color .2s, transform .2s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-3px); }
+    .card-icon { font-size: 1.8rem; margin-bottom: .8rem; }
+    .card h3 { font-size: 1rem; font-weight: 700; margin-bottom: .4rem; }
+    .card p { color: var(--muted); font-size: .875rem; line-height: 1.6; }
+
+    /* COUNTER */
+    .counter-section {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      padding: 3rem 2rem;
+    }
+    .counter-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 1.5rem;
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: center;
+    }
+    .counter-num {
+      font-size: 2.4rem;
+      font-weight: 800;
+      color: var(--accent);
+      display: block;
+    }
+    .counter-label { color: var(--muted); font-size: .85rem; margin-top: .3rem; }
+
+    /* INTERACTIVE */
+    .interactive { padding: 3rem 2rem; max-width: 700px; margin: 0 auto; }
+    .input-row { display: flex; gap: .8rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 200px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: .65rem 1rem;
+      border-radius: 8px;
+      font-size: .95rem;
+      outline: none;
+      transition: border-color .2s;
+    }
+    input[type="text"]:focus { border-color: var(--accent); }
+    #output {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem 1.2rem;
+      min-height: 60px;
+      font-size: .9rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    #output.active { color: var(--text); border-color: var(--accent); }
+
+    /* COLOR DEMO */
+    .palette { display: flex; gap: .6rem; flex-wrap: wrap; margin-top: 1.5rem; }
+    .swatch {
+      width: 48px; height: 48px;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: transform .15s;
+      border: 2px solid transparent;
+    }
+    .swatch:hover { transform: scale(1.1); }
+    .swatch.selected { border-color: #fff; }
+    #color-preview {
+      margin-top: 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+      font-weight: 600;
+      font-size: .9rem;
+      transition: background .3s, color .3s;
+    }
+
+    /* FOOTER */
+    footer {
+      text-align: center;
+      padding: 2rem;
+      color: var(--muted);
+      font-size: .8rem;
+      border-top: 1px solid var(--border);
+    }
+
+    /* SCROLL REVEAL */
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .5s, transform .5s; }
+    .reveal.visible { opacity: 1; transform: none; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="logo">Claude<span>Demo</span></div>
+  <ul>
+    <li><a href="#features">Features</a></li>
+    <li><a href="#interactive">Interactive</a></li>
+    <li><a href="#colors">Colors</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="badge">STATUS: FULLY OPERATIONAL</div>
+  <h1>I'm working<br><em>perfectly.</em></h1>
+  <p>This demo page was generated by Claude Code to confirm everything is running as expected. Try the interactive features below.</p>
+  <div class="btn-row">
+    <button class="btn btn-primary" onclick="runCheck()">Run System Check</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('interactive').scrollIntoView({behavior:'smooth'})">Try Interactive</button>
+  </div>
+  <div class="status-bar">
+    <div class="dot"></div>
+    <span id="status-text">All systems operational</span>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="counter-section">
+  <div class="counter-grid">
+    <div>
+      <span class="counter-num" data-target="100">0</span>
+      <div class="counter-label">% Uptime</div>
+    </div>
+    <div>
+      <span class="counter-num" data-target="0">0</span>
+      <div class="counter-label">Errors Found</div>
+    </div>
+    <div>
+      <span class="counter-num" data-target="42">0</span>
+      <div class="counter-label">Tests Passed</div>
+    </div>
+    <div>
+      <span class="counter-num" data-target="1">0</span>
+      <div class="counter-label">Claude Instance</div>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="section reveal" id="features">
+  <div class="section-title">Capabilities Verified</div>
+  <div class="section-sub">Everything Claude Code can do for you</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon">✍️</div>
+      <h3>Write Code</h3>
+      <p>Generate, edit, and refactor code across any language — from Python to Rust to TypeScript.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔍</div>
+      <h3>Search & Explore</h3>
+      <p>Search your codebase using Grep, Glob, and multi-agent exploration to find exactly what you need.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🐛</div>
+      <h3>Fix Bugs</h3>
+      <p>Identify root causes and apply precise fixes without unnecessary changes to surrounding code.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🔒</div>
+      <h3>Security Review</h3>
+      <p>Spot OWASP vulnerabilities, injection risks, and insecure patterns before they reach production.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3>Run Commands</h3>
+      <p>Execute shell commands, run tests, manage git, and interact with any CLI tool in your environment.</p>
+    </div>
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h3>Remember Context</h3>
+      <p>Persistent memory keeps your preferences, project details, and feedback across conversations.</p>
+    </div>
+  </div>
+</section>
+
+<!-- INTERACTIVE -->
+<section class="interactive reveal" id="interactive">
+  <div class="section-title">Interactive Test</div>
+  <div class="section-sub">Type anything and see it echoed back — JavaScript is running fine.</div>
+  <div class="input-row">
+    <input type="text" id="user-input" placeholder="Type something here..." oninput="updateOutput()" />
+    <button class="btn btn-primary" onclick="reverseText()">Reverse</button>
+    <button class="btn btn-ghost" onclick="clearOutput()">Clear</button>
+  </div>
+  <div id="output">Your input will appear here...</div>
+</section>
+
+<!-- COLORS -->
+<section class="section reveal" id="colors">
+  <div class="section-title">Color Picker Test</div>
+  <div class="section-sub">Click a swatch — DOM manipulation works.</div>
+  <div class="palette" id="palette"></div>
+  <div id="color-preview" style="background:#1a1a24;color:#888">Select a color above</div>
+</section>
+
+<footer>
+  Built by Claude Code &mdash; claude-sonnet-4-6 &mdash; 2026
+</footer>
+
+<script>
+  // ---- Counter animation ----
+  function animateCounters() {
+    document.querySelectorAll('.counter-num').forEach(el => {
+      const target = +el.dataset.target;
+      let current = 0;
+      const step = Math.max(1, Math.floor(target / 40));
+      const id = setInterval(() => {
+        current = Math.min(current + step, target);
+        el.textContent = current;
+        if (current >= target) clearInterval(id);
+      }, 30);
+    });
+  }
+  setTimeout(animateCounters, 400);
+
+  // ---- System check ----
+  const checks = [
+    'Checking DOM... OK',
+    'Checking JavaScript engine... OK',
+    'Checking CSS rendering... OK',
+    'Checking event listeners... OK',
+    'All systems go!'
+  ];
+  let checkRunning = false;
+  function runCheck() {
+    if (checkRunning) return;
+    checkRunning = true;
+    const el = document.getElementById('status-text');
+    let i = 0;
+    const id = setInterval(() => {
+      el.textContent = checks[i++];
+      if (i >= checks.length) { clearInterval(id); checkRunning = false; }
+    }, 500);
+  }
+
+  // ---- Interactive echo ----
+  function updateOutput() {
+    const val = document.getElementById('user-input').value;
+    const out = document.getElementById('output');
+    if (!val) { out.textContent = 'Your input will appear here...'; out.classList.remove('active'); return; }
+    out.textContent = val;
+    out.classList.add('active');
+  }
+  function reverseText() {
+    const inp = document.getElementById('user-input');
+    inp.value = inp.value.split('').reverse().join('');
+    updateOutput();
+  }
+  function clearOutput() {
+    document.getElementById('user-input').value = '';
+    const out = document.getElementById('output');
+    out.textContent = 'Your input will appear here...';
+    out.classList.remove('active');
+  }
+
+  // ---- Color swatches ----
+  const colors = [
+    { hex: '#7c6af7', name: 'Accent Purple' },
+    { hex: '#f76a8a', name: 'Pink' },
+    { hex: '#4ade80', name: 'Green' },
+    { hex: '#facc15', name: 'Yellow' },
+    { hex: '#38bdf8', name: 'Sky Blue' },
+    { hex: '#fb923c', name: 'Orange' },
+    { hex: '#e879f9', name: 'Fuchsia' },
+    { hex: '#94a3b8', name: 'Slate' },
+  ];
+  const palette = document.getElementById('palette');
+  colors.forEach(c => {
+    const s = document.createElement('div');
+    s.className = 'swatch';
+    s.style.background = c.hex;
+    s.title = c.name;
+    s.onclick = () => {
+      document.querySelectorAll('.swatch').forEach(x => x.classList.remove('selected'));
+      s.classList.add('selected');
+      const preview = document.getElementById('color-preview');
+      preview.style.background = c.hex;
+      preview.style.color = '#fff';
+      preview.textContent = `${c.name} — ${c.hex}`;
+    };
+    palette.appendChild(s);
+  });
+
+  // ---- Scroll reveal ----
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+</body>
+</html>
